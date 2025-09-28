@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Create Your BrightBedtime Story</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="wrap">
+    <h1>Create Your Story</h1>
+    <form id="story-form" autocomplete="off">
+      <fieldset>
+        <legend>Parent</legend>
+        <label>Email (for receipt/re-download)
+          <input type="email" name="parent_email" required />
+        </label>
+        <label class="consent">
+          <input type="checkbox" name="consent" required />
+          I am the parent/guardian and consent to using this info to generate a one-time story.
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Child</legend>
+        <label>First name
+          <input type="text" name="child_name" maxlength="40" required />
+        </label>
+        <label>Age
+          <select name="age" required>
+            <option value="">Select age</option>
+            <option>3</option><option>4</option><option>5</option><option>6</option>
+            <option>7</option><option>8</option><option>9</option><option>10</option>
+            <option>11</option><option>12</option>
+          </select>
+        </label>
+        <label>Two interests (comma-separated)
+          <input type="text" name="interests" placeholder="dragons, space" required />
+        </label>
+        <label>Theme
+          <select name="theme" required>
+            <option>Dragons</option>
+            <option>Space</option>
+            <option>Undersea</option>
+          </select>
+        </label>
+      </fieldset>
+
+      <button class="btn" type="submit">Generate Story</button>
+    </form>
+
+    <article id="result" class="card" style="display:none"></article>
+  </main>
+
+  <script>
+    const form = document.getElementById('story-form');
+    const result = document.getElementById('result');
+    const pick = (arr) => arr[Math.floor(Math.random()*arr.length)];
+
+    const DRAGONS_LINES = [
+      n => `${n} found a warm, glowing scale tucked inside a book. When they touched it, a tiny dragon sneezed a spark—poof!`,
+      n => `A gentle rumble rolled under the bed. ${n} listened closer… it sounded like a purr, but bigger.`
+    ];
+    const SPACE_LINES = [
+      n => `The night sky winked. ${n} counted three twinkles, then a fourth twinkle winked back.`,
+      n => `${n} pressed the big blue button on the cardboard ship. It hummed like a friendly fridge: ready for launch.`
+    ];
+    const UNDERSEA_LINES = [
+      n => `${n} dipped a toe in the tide. Bubbles spelled “hello,” like fizz-letters from a friendly fish.`,
+      n => `A seashell whispered a secret: “Follow the silver trail.”`
+    ];
+
+    function storyFor({child_name, age, interests, theme}) {
+      const [i1,i2] = String(interests).split(',').map(s=>s.trim()).filter(Boolean);
+      const name = child_name.trim();
+      const pool = theme === 'Space' ? SPACE_LINES : theme === 'Undersea' ? UNDERSEA_LINES : DRAGONS_LINES;
+      const opener = pick(pool)(name);
+      return `
+        <h2>Your BrightBedtime Story</h2>
+        <p>${opener}</p>
+        <p>Tonight, ${name}, age ${age}, sets out with ${i1||'a new friend'} and ${i2||'a pocket compass'}.</p>
+        <p>Together they solve a tiny problem with a giant kindness, then head home before the last yawn.</p>
+        <p><em>Good night, ${name}. The adventure continues tomorrow.</em></p>
+        <div style="margin-top:1rem"><button class="btn" onclick="window.print()">Download PDF</button></div>
+      `;
+    }
+
+    form.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(form).entries());
+      if (!data.consent) { alert('Please check the consent box.'); return; }
+      result.innerHTML = storyFor(data);
+      result.style.display = 'block';
+      result.scrollIntoView({behavior:'smooth'});
+    });
+  </script>
+</body>
+</html>
